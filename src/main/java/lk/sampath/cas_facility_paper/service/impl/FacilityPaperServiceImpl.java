@@ -1,16 +1,19 @@
 package lk.sampath.cas_facility_paper.service.impl;
 
 import jakarta.transaction.Transactional;
+import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperCommentDTO;
 import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperDTO;
 import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperGenerateRQ;
 import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperReplicationRQ;
 import lk.sampath.cas_facility_paper.entity.FacilityPaper.FacilityPaper;
 import lk.sampath.cas_facility_paper.enums.WebAuditSubCategory;
+import lk.sampath.cas_facility_paper.exception.ApiRequestException;
 import lk.sampath.cas_facility_paper.repository.FacilityPaper.FacilityPaperRepository;
 import lk.sampath.cas_facility_paper.service.FacilityPaperService;
 import lk.sampath.cas_facility_paper.service.IntegrationService;
 import lk.sampath.cas_facility_paper.service.audit.WebAuditService;
 import lk.sampath.cas_facility_paper.service.helper.ApplicationFormFacilityPaperHelper;
+import lk.sampath.cas_facility_paper.service.helper.FacilityPaperCommentHelper;
 import lk.sampath.cas_facility_paper.service.helper.FacilityPaperDraftHelper;
 import lk.sampath.cas_facility_paper.service.helper.FacilityPaperFacilityHelper;
 import lk.sampath.cas_facility_paper.service.helper.FacilityPaperHistoryHelper;
@@ -29,6 +32,7 @@ public class FacilityPaperServiceImpl implements FacilityPaperService {
 	private final TemplateValidationHelper templateValidationHelper;
 	private final FacilityPaperFacilityHelper facilityPaperFacilityHelper;
 	private final FacilityPaperHistoryHelper facilityPaperHistoryHelper;
+	private final FacilityPaperCommentHelper facilityPaperCommentHelper;
 	private final WebAuditService webAuditService;
 	private final ApplicationFormFacilityPaperHelper applicationFormFacilityPaperHelper;
 	private final FacilityPaperReplicationHelper facilityPaperReplicationHelper;
@@ -40,6 +44,7 @@ public class FacilityPaperServiceImpl implements FacilityPaperService {
 			TemplateValidationHelper templateValidationHelper,
 			FacilityPaperFacilityHelper facilityPaperFacilityHelper,
 			FacilityPaperHistoryHelper facilityPaperHistoryHelper,
+			FacilityPaperCommentHelper facilityPaperCommentHelper,
 			WebAuditService webAuditService,
 			ApplicationFormFacilityPaperHelper applicationFormFacilityPaperHelper,
 			FacilityPaperReplicationHelper facilityPaperReplicationHelper) {
@@ -49,6 +54,7 @@ public class FacilityPaperServiceImpl implements FacilityPaperService {
 		this.templateValidationHelper = templateValidationHelper;
 		this.facilityPaperFacilityHelper = facilityPaperFacilityHelper;
 		this.facilityPaperHistoryHelper = facilityPaperHistoryHelper;
+		this.facilityPaperCommentHelper = facilityPaperCommentHelper;
 		this.webAuditService = webAuditService;
 		this.applicationFormFacilityPaperHelper = applicationFormFacilityPaperHelper;
 		this.facilityPaperReplicationHelper = facilityPaperReplicationHelper;
@@ -70,6 +76,7 @@ public class FacilityPaperServiceImpl implements FacilityPaperService {
 		facilityPaperChildHelper.saveChildren(saved, facilityPaperDTO);
 		String createdBy = resolveCreatedBy(facilityPaperDTO);
 		facilityPaperFacilityHelper.saveFacilities(saved, facilityPaperDTO.getFacilityDTOList(), createdBy);
+		facilityPaperCommentHelper.saveComments(saved, facilityPaperDTO.getFpCommentDTOList(), createdBy);
 		facilityPaperHistoryHelper.saveDraftHistory(saved, facilityPaperDTO.getAssignment(),
 				"Draft by " + resolveAssignDisplayName(facilityPaperDTO));
 		if (facilityPaperDTO.getBankAccountId() == null && saved.getBankAccountID() != null) {
@@ -101,6 +108,20 @@ public class FacilityPaperServiceImpl implements FacilityPaperService {
 		log.info("START : replicateFacilityPaper | {}", replicationRQ);
 		FacilityPaperDTO response = facilityPaperReplicationHelper.replicate(replicationRQ);
 		log.info("END : replicateFacilityPaper | {}", response.getFacilityPaperId());
+		return response;
+	}
+
+	@Override
+	@Transactional
+	public FacilityPaperDTO addEditComment(FacilityPaperCommentDTO commentDTO) {
+		log.info("START : addEditComment | {}", commentDTO);
+		String createdBy = commentDTO.getCreatedUser() != null ? commentDTO.getCreatedUser() : "SYSTEM";
+		facilityPaperCommentHelper.addEditComment(commentDTO, createdBy);
+		FacilityPaper saved = facilityPaperRepository.findById(commentDTO.getFacilityPaperId())
+				.orElseThrow(() -> new ApiRequestException(
+						"Facility paper not found with id: " + commentDTO.getFacilityPaperId()));
+		FacilityPaperDTO response = toDTO(saved);
+		log.info("END : addEditComment | {}", response.getFacilityPaperId());
 		return response;
 	}
 
@@ -157,6 +178,8 @@ public class FacilityPaperServiceImpl implements FacilityPaperService {
 	}
 
 	private FacilityPaperDTO toDTO(FacilityPaper saved) {
-		return new FacilityPaperDTO(saved);
+		FacilityPaperDTO dto = new FacilityPaperDTO(saved);
+		dto.setFpCommentDTOList(facilityPaperCommentHelper.loadComments(saved.getFacilityPaperID()));
+		return dto;
 	}
 }

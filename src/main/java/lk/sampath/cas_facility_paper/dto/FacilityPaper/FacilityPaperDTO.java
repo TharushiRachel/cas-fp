@@ -31,6 +31,7 @@ public class FacilityPaperDTO {
 
     private List<CasCustomerDTO> casCustomerDTOList = new ArrayList<>();
     private List<FacilityDTO> facilityDTOList = new ArrayList<>();
+    private List<FacilityPaperCommentDTO> fpCommentDTOList = new ArrayList<>();
 
     private FacilityPaperAssignmentDTO assignment;
     private FacilityPaperExposureDTO exposure;

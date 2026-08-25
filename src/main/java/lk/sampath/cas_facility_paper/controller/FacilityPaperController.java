@@ -1,5 +1,6 @@
 package lk.sampath.cas_facility_paper.controller;
 
+import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperCommentDTO;
 import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperDTO;
 import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperGenerateRQ;
 import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperReplicationRQ;
@@ -39,5 +40,11 @@ public class FacilityPaperController {
 			@RequestBody FacilityPaperReplicationRQ replicationRQ) {
 		FacilityPaperDTO replicatedPaper = facilityPaperService.replicateFacilityPaper(replicationRQ);
 		return new ResponseEntity<>(replicatedPaper, HttpStatus.OK);
+	}
+
+	@PostMapping("/addEditComment")
+	public ResponseEntity<FacilityPaperDTO> addEditComment(@RequestBody FacilityPaperCommentDTO commentDTO) {
+		FacilityPaperDTO response = facilityPaperService.addEditComment(commentDTO);
+		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 }

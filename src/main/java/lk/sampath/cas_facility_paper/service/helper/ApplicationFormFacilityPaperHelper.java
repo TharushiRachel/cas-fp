@@ -44,6 +44,7 @@ public class ApplicationFormFacilityPaperHelper {
     private final IntegrationService integrationService;
     private final FacilityRepository facilityRepository;
     private final FacilityPaperHistoryHelper facilityPaperHistoryHelper;
+    private final FacilityPaperCommentHelper facilityPaperCommentHelper;
     private final WebAuditService webAuditService;
 
     public ApplicationFormFacilityPaperHelper(
@@ -54,6 +55,7 @@ public class ApplicationFormFacilityPaperHelper {
             IntegrationService integrationService,
             FacilityRepository facilityRepository,
             FacilityPaperHistoryHelper facilityPaperHistoryHelper,
+            FacilityPaperCommentHelper facilityPaperCommentHelper,
             WebAuditService webAuditService) {
         this.applicationFormRepository = applicationFormRepository;
         this.facilityPaperRepository = facilityPaperRepository;
@@ -62,6 +64,7 @@ public class ApplicationFormFacilityPaperHelper {
         this.integrationService = integrationService;
         this.facilityRepository = facilityRepository;
         this.facilityPaperHistoryHelper = facilityPaperHistoryHelper;
+        this.facilityPaperCommentHelper = facilityPaperCommentHelper;
         this.webAuditService = webAuditService;
     }
 
@@ -103,11 +106,14 @@ public class ApplicationFormFacilityPaperHelper {
         FacilityPaperAssignmentDTO assignment = draftDTO.getAssignment();
         facilityPaperHistoryHelper.saveDraftHistory(saved, assignment,
                 "Drafted Facility Paper from Application Ref No : " + applicationForm.getAfRefNumber());
+        facilityPaperCommentHelper.saveDraftComment(saved, assignment, generateRQ.resolveComment(),
+                "Drafted Facility Paper from Application Ref No : " + applicationForm.getAfRefNumber(), createdBy);
 
         addApplicationFormHistory(applicationForm, generateRQ, saved, now, createdBy);
         applicationFormRepository.saveAndFlush(applicationForm);
 
         FacilityPaperDTO response = new FacilityPaperDTO(saved);
+        response.setFpCommentDTOList(facilityPaperCommentHelper.loadComments(saved.getFacilityPaperID()));
         webAuditService.saveFacilityPaperAudit(response, null, createdBy, generateRQ.getCurrentAssignUserId(),
                 WebAuditSubCategory.FACILITY_PAPER_ADD);
         log.info("Facility paper {} drafted from application form {}", saved.getFacilityPaperID(), applicationForm.getApplicationFormID());
