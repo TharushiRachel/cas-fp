@@ -18,6 +18,9 @@ import lk.sampath.cas_facility_paper.entity.FacilityPaper.FacilityPaperReview;
 import lk.sampath.cas_facility_paper.entity.FacilityPaper.FacilityPaperRoa;
 import lk.sampath.cas_facility_paper.entity.FacilityPaper.FacilityPaperSettings;
 import lk.sampath.cas_facility_paper.entity.FacilityPaper.FacilityPaperStatus;
+import lk.sampath.cas_facility_paper.enums.BasicInformationType;
+import lk.sampath.cas_facility_paper.enums.FPStatus;
+import lk.sampath.cas_facility_paper.enums.YesNo;
 import lk.sampath.cas_facility_paper.repository.FacilityPaper.FacilityPaperAssignmentRepository;
 import lk.sampath.cas_facility_paper.repository.FacilityPaper.FacilityPaperExposureRepository;
 import lk.sampath.cas_facility_paper.repository.FacilityPaper.FacilityPaperGroupExposureRepository;
@@ -28,6 +31,8 @@ import lk.sampath.cas_facility_paper.repository.FacilityPaper.FacilityPaperSetti
 import lk.sampath.cas_facility_paper.repository.FacilityPaper.FacilityPaperStatusRepository;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
 
 @Component
 @Log4j2
@@ -59,6 +64,62 @@ public class FacilityPaperDraftHelper {
         this.facilityPaperSettingsRepository = facilityPaperSettingsRepository;
         this.facilityPaperReviewRepository = facilityPaperReviewRepository;
         this.facilityPaperStatusRepository = facilityPaperStatusRepository;
+    }
+
+    public void applyDraftDefaults(FacilityPaperDTO facilityPaperDTO, boolean isNewFacilityPaper) {
+        log.info("START : applyDraftDefaults - FacilityPaperDraftHelper | isNewFacilityPaper : {}, FacilityPaperDTO : {}", isNewFacilityPaper, facilityPaperDTO);
+        if (facilityPaperDTO == null || !isNewFacilityPaper) {
+            return;
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (facilityPaperDTO.getAssignment() == null) {
+            facilityPaperDTO.setAssignment(new FacilityPaperAssignmentDTO());
+        }
+        FacilityPaperAssignmentDTO assignment = facilityPaperDTO.getAssignment();
+        assignment.setAssignDepartmentCode(null);
+        if (assignment.getCurrentAssignAdUserId() == null) {
+            assignment.setCurrentAssignAdUserId(assignment.getCurrentAssignUser());
+        }
+
+        if (facilityPaperDTO.getStatus() == null) {
+            facilityPaperDTO.setStatus(new FacilityPaperStatusDTO());
+        }
+        FacilityPaperStatusDTO status = facilityPaperDTO.getStatus();
+        status.setCurrentFacilityPaperStatus(FPStatus.DRAFT);
+        status.setCurrentCycle(0L);
+
+        if (facilityPaperDTO.getSettings() == null) {
+            facilityPaperDTO.setSettings(new FacilityPaperSettingsDTO());
+        }
+        FacilityPaperSettingsDTO settings = facilityPaperDTO.getSettings();
+        settings.setIsBccCreated(YesNo.N);
+        if (facilityPaperDTO.getApplicationFormType() == BasicInformationType.CORPORATE) {
+            settings.setIsCooperate(YesNo.Y);
+        } else {
+            settings.setIsCooperate(YesNo.N);
+        }
+        if (settings.getIsCommittee() == null) {
+            settings.setIsCommittee(YesNo.N);
+        }
+        if (facilityPaperDTO.getApplicationFormId() == null) {
+            if (settings.getIsEsgPaper() == null) {
+                settings.setIsEsgPaper(YesNo.N);
+            }
+            if (settings.getIsEsgApproved() == null) {
+                settings.setIsEsgApproved(YesNo.N);
+            }
+        }
+
+        if (facilityPaperDTO.getExposure() == null) {
+            facilityPaperDTO.setExposure(new FacilityPaperExposureDTO());
+        }
+        if (facilityPaperDTO.getExposure().getOutstandingDate() == null) {
+            facilityPaperDTO.getExposure().setOutstandingDate(now);
+        }
+
+        log.info("END : applyDraftDefaults - FacilityPaperDraftHelper | FacilityPaperDTO : {}", facilityPaperDTO);
     }
 
     public void saveChildren(FacilityPaper facilityPaper, FacilityPaperDTO facilityPaperDTO) {
@@ -104,6 +165,7 @@ public class FacilityPaperDraftHelper {
         entity.setCreatedUserDisplayName(dto.getCreatedUserDisplayName());
 
         FacilityPaperAssignment saved = facilityPaperAssignmentRepository.save(entity);
+        facilityPaper.setAssignment(saved);
         dto.setAssignmentId(saved.getAssignmentId());
         dto.setFacilityPaperId(facilityPaper.getFacilityPaperID());
 
@@ -136,6 +198,7 @@ public class FacilityPaperDraftHelper {
         entity.setOutstandingDate(dto.getOutstandingDate());
 
         FacilityPaperExposure saved = facilityPaperExposureRepository.save(entity);
+        facilityPaper.setExposure(saved);
         dto.setExposureId(saved.getExposureId());
         dto.setFacilityPaperId(facilityPaper.getFacilityPaperID());
 
@@ -167,6 +230,7 @@ public class FacilityPaperDraftHelper {
         entity.setGrpNetTotalExposureNew(dto.getGrpNetTotalExposureNew());
 
         FacilityPaperGroupExposure saved = facilityPaperGroupExposureRepository.save(entity);
+        facilityPaper.setGroupExposure(saved);
         dto.setGroupExposureId(saved.getGroupExposureId());
         dto.setFacilityPaperId(facilityPaper.getFacilityPaperID());
 
@@ -191,6 +255,7 @@ public class FacilityPaperDraftHelper {
         entity.setGrpProCashMargin(dto.getGrpProCashMargin());
 
         FacilityPaperMargin saved = facilityPaperMarginRepository.save(entity);
+        facilityPaper.setMargin(saved);
         dto.setMarginId(saved.getMarginId());
         dto.setFacilityPaperId(facilityPaper.getFacilityPaperID());
         log.info("END : saveMargin - FacilityPaperChildHelper | FacilityPaperID : {}, MarginDTO : {}", facilityPaper.getFacilityPaperID(), dto);
@@ -210,6 +275,7 @@ public class FacilityPaperDraftHelper {
         entity.setRoaPercentageProposed(dto.getRoaPercentageProposed());
 
         FacilityPaperRoa saved = facilityPaperRoaRepository.save(entity);
+        facilityPaper.setRoa(saved);
         dto.setRoaId(saved.getRoaId());
         dto.setFacilityPaperId(facilityPaper.getFacilityPaperID());
         log.info("END : saveRoa - FacilityPaperChildHelper | FacilityPaperID : {}, RoaDTO : {}", facilityPaper.getFacilityPaperID(), dto);
@@ -235,6 +301,7 @@ public class FacilityPaperDraftHelper {
         entity.setApprovedEsgScore(dto.getApprovedEsgScore());
 
         FacilityPaperSettings saved = facilityPaperSettingsRepository.save(entity);
+        facilityPaper.setSettings(saved);
         dto.setSettingId(saved.getSettingId());
         dto.setFacilityPaperId(facilityPaper.getFacilityPaperID());
         log.info("END : saveSettings - FacilityPaperChildHelper | FacilityPaperID : {}, SettingsDTO : {}", facilityPaper.getFacilityPaperID(), dto);
@@ -257,6 +324,7 @@ public class FacilityPaperDraftHelper {
 
         log.info("Saving FacilityPaperReview entity: {}", entity);
         FacilityPaperReview saved = facilityPaperReviewRepository.save(entity);
+        facilityPaper.setReview(saved);
         dto.setReviewId(saved.getReviewId());
         dto.setFacilityPaperId(facilityPaper.getFacilityPaperID());
         log.info("END : saveReview - FacilityPaperChildHelper | FacilityPaperID : {}, ReviewDTO : {}", facilityPaper.getFacilityPaperID(), dto);
@@ -282,6 +350,7 @@ public class FacilityPaperDraftHelper {
         entity.setRejectedDate(dto.getRejectedDate());
 
         FacilityPaperStatus saved = facilityPaperStatusRepository.save(entity);
+        facilityPaper.setStatus(saved);
         dto.setStatusId(saved.getStatusId());
         dto.setFacilityPaperId(facilityPaper.getFacilityPaperID());
         dto.setCurrentFacilityPaperStatus(saved.getCurrentFacilityPaperStatus());

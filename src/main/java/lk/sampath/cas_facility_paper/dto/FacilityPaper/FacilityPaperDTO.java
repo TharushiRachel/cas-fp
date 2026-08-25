@@ -1,9 +1,14 @@
 package lk.sampath.cas_facility_paper.dto.FacilityPaper;
 
+import lk.sampath.cas_facility_paper.dto.customer.CasCustomerDTO;
+import lk.sampath.cas_facility_paper.dto.facility.FacilityDTO;
 import lk.sampath.cas_facility_paper.entity.FacilityPaper.FacilityPaper;
 import lk.sampath.cas_facility_paper.enums.BasicInformationType;
 import lk.sampath.cas_facility_paper.enums.LeadType;
 import lombok.Data;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 public class FacilityPaperDTO {
@@ -22,6 +27,10 @@ public class FacilityPaperDTO {
     private String branchCode;
     private Long version;
     private String dasCaseId;
+    private String bankAccountId;
+
+    private List<CasCustomerDTO> casCustomerDTOList = new ArrayList<>();
+    private List<FacilityDTO> facilityDTOList = new ArrayList<>();
 
     private FacilityPaperAssignmentDTO assignment;
     private FacilityPaperExposureDTO exposure;
@@ -50,6 +59,7 @@ public class FacilityPaperDTO {
         this.branchCode = entity.getBranchCode();
         this.version = entity.getVersion();
         this.dasCaseId = entity.getDasCaseID();
+        this.bankAccountId = entity.getBankAccountID();
 
         this.assignment = new FacilityPaperAssignmentDTO(entity.getAssignment(), facilityPaperId);
         this.exposure = new FacilityPaperExposureDTO(entity.getExposure(), facilityPaperId);

@@ -19,24 +19,30 @@ public class FacilityPaperSettings {
     @JoinColumn(name = "FACILITY_PAPER_ID")
     private FacilityPaper facilityPaper;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "IS_COOPERATE")
     private YesNo isCooperate;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "IS_COMMITTEE")
     private YesNo isCommittee;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "IS_FINANCIAL_YEAR")
     private YesNo isFinancialYear;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "IS_BCC_CREATED")
     private YesNo isBccCreated;
 
     @Column(name = "BCC_CREATED_USER_DISPLAY_NAME")
     private String bccCreatedUserDisplayName;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "IS_ESG_PAPER")
     private YesNo isEsgPaper;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "IS_ESG_APPROVED")
     private YesNo isEsgApproved;
 

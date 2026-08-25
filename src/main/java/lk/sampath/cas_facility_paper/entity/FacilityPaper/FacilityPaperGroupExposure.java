@@ -21,6 +21,7 @@ public class FacilityPaperGroupExposure {
     @JoinColumn(name = "FACILITY_PAPER_ID")
     private FacilityPaper facilityPaper;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "ADD_TOTAL_EXP_TO_GROUP_EXP")
     private YesNo addTotalExpToGroupExp;
 

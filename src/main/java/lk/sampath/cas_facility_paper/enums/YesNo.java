@@ -17,4 +17,11 @@ public enum YesNo {
         this.intValue = intValue;
     }
 
+    public static YesNo valueOf(Boolean boolVal) {
+        if (boolVal == null) {
+            return null;
+        }
+        return boolVal ? Y : N;
+    }
+
 }

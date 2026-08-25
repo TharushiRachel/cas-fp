@@ -58,6 +58,9 @@ public class FacilityPaper {
     @Column(name = "DAS_CASE_ID")
     private String dasCaseID;
 
+    @Column(name = "BANK_ACCOUNT_ID")
+    private String bankAccountID;
+
     @OneToOne(mappedBy = "facilityPaper")
     private FacilityPaperAssignment assignment;
 

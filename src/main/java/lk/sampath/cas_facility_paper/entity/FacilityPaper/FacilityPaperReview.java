@@ -30,7 +30,7 @@ public class FacilityPaperReview {
     @Column(name = "REVIEW_USER_DISPLAY_NAME")
     private String reviewUserDisplayName;
 
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     @Column(name = "PAPER_REVIEW_STATUS")
     private PaperReviewStatus paperReviewStatus;
 }

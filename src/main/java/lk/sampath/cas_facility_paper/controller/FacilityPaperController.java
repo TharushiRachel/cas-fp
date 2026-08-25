@@ -1,6 +1,8 @@
 package lk.sampath.cas_facility_paper.controller;
 
 import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperDTO;
+import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperGenerateRQ;
+import lk.sampath.cas_facility_paper.dto.FacilityPaper.FacilityPaperReplicationRQ;
 import lk.sampath.cas_facility_paper.service.FacilityPaperService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,5 +25,19 @@ public class FacilityPaperController {
 	public ResponseEntity<FacilityPaperDTO> draftFacilityPaper(@RequestBody FacilityPaperDTO facilityPaperDTO) {
 		FacilityPaperDTO draftedPaper = facilityPaperService.draftFacilityPaper(facilityPaperDTO);
 		return new ResponseEntity<>(draftedPaper, HttpStatus.OK);
+	}
+
+	@PostMapping("/draftFacilityPaperByApplicationForm")
+	public ResponseEntity<FacilityPaperDTO> draftFacilityPaperByApplicationForm(
+			@RequestBody FacilityPaperGenerateRQ generateRQ) {
+		FacilityPaperDTO draftedPaper = facilityPaperService.draftFacilityPaperByApplicationForm(generateRQ);
+		return new ResponseEntity<>(draftedPaper, HttpStatus.OK);
+	}
+
+	@PostMapping("/replicateFacilityPaper")
+	public ResponseEntity<FacilityPaperDTO> replicateFacilityPaper(
+			@RequestBody FacilityPaperReplicationRQ replicationRQ) {
+		FacilityPaperDTO replicatedPaper = facilityPaperService.replicateFacilityPaper(replicationRQ);
+		return new ResponseEntity<>(replicatedPaper, HttpStatus.OK);
 	}
 }

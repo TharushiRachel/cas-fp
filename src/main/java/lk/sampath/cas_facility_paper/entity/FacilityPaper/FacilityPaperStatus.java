@@ -22,6 +22,7 @@ public class FacilityPaperStatus {
     @JoinColumn(name = "FACILITY_PAPER_ID")
     private FacilityPaper facilityPaper;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "CURRENT_FACILITY_PAPER_STATUS")
     private FPStatus currentFacilityPaperStatus;
 
